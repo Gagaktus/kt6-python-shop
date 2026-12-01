@@ -19,7 +19,7 @@ depends_on: Union[str, Sequence[str], None] = ${repr(depends_on)}
 
 
 def upgrade() -> None:
-    """Upgrade schema."""
+    """Apply this revision to the database."""
     ${upgrades if upgrades else "pass"}
 
 

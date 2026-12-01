@@ -1,3 +1,5 @@
+"""Получение пользователя по JWT и проверка роли для защищённых маршрутов."""
+
 from fastapi import Depends, HTTPException
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session

@@ -1,3 +1,5 @@
+"""Публичный каталог и добавление товаров сотрудниками магазина."""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session

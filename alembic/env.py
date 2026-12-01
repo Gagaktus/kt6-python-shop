@@ -1,3 +1,5 @@
+"""Запуск миграций с настройками подключения приложения."""
+
 from logging.config import fileConfig
 
 from alembic import context

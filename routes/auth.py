@@ -1,3 +1,5 @@
+"""Регистрация и получение токена через OAuth2 Password Flow."""
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select

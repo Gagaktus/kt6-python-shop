@@ -1,3 +1,5 @@
+"""Регистрация, добавление товаров и оформление заказов"""
+
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError

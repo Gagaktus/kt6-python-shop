@@ -4,6 +4,7 @@ on: [push, pull_request]
 
 jobs:
   test:
+    name: Shop API and Celery integration tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

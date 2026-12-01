@@ -1,3 +1,5 @@
+"""Модели пользователей, товаров и заказов и связи между ними."""
+
 from __future__ import annotations
 
 import enum

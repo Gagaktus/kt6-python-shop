@@ -1,3 +1,5 @@
+"""Хеширование паролей и выпуск токенов доступа"""
+
 import os
 from datetime import datetime, timedelta, timezone
 

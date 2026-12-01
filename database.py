@@ -1,3 +1,5 @@
+"""Подключение к базе магазина и сессия SQLAlchemy для каждого запроса."""
+
 import os
 
 from dotenv import load_dotenv

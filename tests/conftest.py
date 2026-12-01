@@ -1,3 +1,5 @@
+"""Тестовая база, миграции и HTTP-клиент для проверок API."""
+
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory

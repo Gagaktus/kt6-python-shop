@@ -1,3 +1,5 @@
+"""Общий ограничитель частоты запросов по адресу клиента."""
+
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 

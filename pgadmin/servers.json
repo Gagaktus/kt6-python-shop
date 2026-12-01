@@ -2,9 +2,9 @@
   "Servers": {
     "1": {
       "Name": "KT6 shop (Docker)",
-      "Group": "Servers",
       "Host": "db",
       "Port": 5432,
+      "Group": "Servers",
       "MaintenanceDB": "appdb",
       "Username": "postgres",
       "SSLMode": "prefer"

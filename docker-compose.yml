@@ -1,3 +1,4 @@
+# API и воркер используют общие сервисы PostgreSQL и Redis.
 services:
   app:
     build: .

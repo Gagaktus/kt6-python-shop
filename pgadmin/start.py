@@ -1,4 +1,4 @@
-"""Register the shop database before starting the standard pgAdmin container."""
+"""Configure the shop connection from DATABASE_URL before starting pgAdmin."""
 
 import json
 import os

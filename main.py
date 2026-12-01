@@ -1,3 +1,5 @@
+"""Точка входа FastAPI для учебного магазина."""
+
 import os
 
 from fastapi import Depends, FastAPI

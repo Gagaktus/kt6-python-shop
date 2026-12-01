@@ -1,3 +1,5 @@
+"""Проверки регистрации, доступа по ролям и покупок через HTTP API."""
+
 from uuid import uuid4
 
 from sqlalchemy import select
