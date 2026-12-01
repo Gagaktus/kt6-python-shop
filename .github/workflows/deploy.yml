@@ -1,0 +1,19 @@
+name: Deploy to Railway
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency: railway-production
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RWL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @railway/cli
+      - run: railway up --ci --service kt-py
+      - run: railway up --ci --service worker
