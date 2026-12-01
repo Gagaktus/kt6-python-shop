@@ -1,4 +1,4 @@
-"""Получение пользователя по JWT и проверка роли для защищённых маршрутов."""
+"""Пользователь по JWT"""
 
 from fastapi import Depends, HTTPException
 from jose import JWTError, jwt

@@ -1,5 +1,3 @@
-"""Модели пользователей, товаров и заказов и связи между ними."""
-
 from __future__ import annotations
 
 import enum
@@ -52,7 +50,7 @@ class Product(Base):
     created_by: Mapped[User | None] = relationship(back_populates="products")
     orders: Mapped[list[Order]] = relationship(secondary=order_product, back_populates="products")
 
-
+#Заказы хз связь
 class Order(Base):
     __tablename__ = "orders"
 

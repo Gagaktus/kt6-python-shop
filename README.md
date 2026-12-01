@@ -78,3 +78,4 @@ python -m venv .venv
 Для сервиса фоновых задач укажите тот же репозиторий, ту же базу и Redis. Команда запуска — `celery -A celery_app worker --loglevel=info --concurrency=1`. При push в основную ветку GitHub Actions запускает тесты, а связанный с Railway репозиторий служит источником для следующих сборок.
 
 [Панель Railway](https://railway.com/dashboard)
+[Мой Railway Railway](https://railway.com/project/b5958628-e1bd-4657-bf3d-94549ae0d771?environmentId=0fc0199a-82b1-4bc0-8be4-13235d2a6ec9)

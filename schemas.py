@@ -1,4 +1,4 @@
-"""Схемы запросов и ответов API магазина."""
+"""Схемы"""
 
 from datetime import datetime
 from decimal import Decimal

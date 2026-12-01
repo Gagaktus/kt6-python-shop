@@ -1,5 +1,3 @@
-"""Постановка в очередь и сохранение приветствия после регистрации."""
-
 import os
 
 from celery import Celery
@@ -10,8 +8,6 @@ from models import User
 
 broker_url = os.getenv("CELERY_BROKER") or os.getenv("REDIS_URL", "redis://localhost:6379/0")
 celery_app = Celery("shop", broker=broker_url, backend=broker_url)
-
-
 @celery_app.task
 def save_welcome_message(user_id: int):
     with SessionLocal() as session:
@@ -20,7 +16,6 @@ def save_welcome_message(user_id: int):
             user.welcome_message = "Добро пожаловать в магазин!"
             session.commit()
     return "Готово"
-
 
 def queue_welcome(user_id: int) -> str | None:
     try:

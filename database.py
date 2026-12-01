@@ -1,5 +1,3 @@
-"""Подключение к базе магазина и сессия SQLAlchemy для каждого запроса."""
-
 import os
 
 from dotenv import load_dotenv
@@ -15,10 +13,8 @@ for prefix in ("postgres://", "postgresql://"):
 
 engine = create_engine(database_url, pool_pre_ping=True)
 
-
 class Base(DeclarativeBase):
     pass
-
 
 SessionLocal = sessionmaker(bind=engine)
 
