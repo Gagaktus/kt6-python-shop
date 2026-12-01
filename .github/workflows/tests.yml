@@ -5,21 +5,13 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: shop_test
-        ports:
-          - 5432:5432
-        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
-    env:
-      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shop_test
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+      - run: docker compose up --build -d --wait --wait-timeout 120
+      - run: docker compose exec -T db createdb -U postgres shop_test
+      - run: docker compose exec -T -e TEST_DATABASE_URL=postgresql://postgres:123@db:5432/shop_test app python -m pytest -q
+      - run: docker compose exec -T app python tests/check_running_shop.py
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down --volumes

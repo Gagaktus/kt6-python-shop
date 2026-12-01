@@ -6,6 +6,7 @@ from database import get_session
 from dependencies import require_role
 from models import Product, User, UserRole
 from schemas import ProductCreate, ProductView
+from services import add_product
 
 router = APIRouter(prefix="/products", tags=["Каталог"])
 
@@ -16,9 +17,9 @@ def list_products(session: Session = Depends(get_session)):
 
 
 @router.post("", response_model=ProductView, status_code=201)
-def add_product(data: ProductCreate, user: User = Depends(require_role(UserRole.ADMIN, UserRole.MODERATOR)),
-                session: Session = Depends(get_session)):
-    product = Product(**data.model_dump(), created_by_id=user.id)
-    session.add(product)
-    session.commit()
-    return product
+def create_product(
+    data: ProductCreate,
+    user: User = Depends(require_role(UserRole.ADMIN, UserRole.MODERATOR)),
+    session: Session = Depends(get_session),
+):
+    return add_product(session, data, user)

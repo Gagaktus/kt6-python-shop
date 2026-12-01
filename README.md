@@ -4,7 +4,7 @@
 
 ## Локальный запуск
 
-В папке с Dockerfile выполните команду при работающем Docker Desktop в режиме Linux-контейнеров.
+В VS Code откройте папку `kt-py` и встроенный терминал. Запустите Docker Desktop в режиме Linux-контейнеров и выполните команду из папки с `docker-compose.yml`.
 
 ```console
 docker compose up --build
@@ -16,7 +16,7 @@ docker compose up --build
 
 При локальном запуске Compose откройте [pgAdmin](http://localhost:5050). Войдите с адресом `admin@example.com` и паролем `local-pgadmin`. В дереве **Servers** откройте **KT6 shop (Docker)**. Пароль локального PostgreSQL — `123`. После первого запуска его таблицы доступны в **Databases → appdb → Schemas → public → Tables**.
 
-Для подключения этого же pgAdmin к Railway откройте сервис **Postgres → Connect → Public Network**. В pgAdmin выберите **Register → Server**, введите имя **KT6 shop (Railway)** и перенесите в **Connection** внешний хост, порт TCP-прокси, имя базы, имя пользователя и пароль из окна Railway. Для облачной базы откройте Query Tool и выполните запрос:
+Чтобы показать связь магазина с базой, добавьте товар через Swagger, откройте Query Tool в pgAdmin для базы магазина и выполните запросы. Во втором результате появится тот же товар и его цена.
 
 ```sql
 SELECT current_database(), current_user;
@@ -53,7 +53,7 @@ docker compose exec db psql -U postgres -d appdb -c "UPDATE users SET role = 'ad
 
 | Тема | Реализация |
 | --- | --- |
-| Маршруты и схемы | В `routes/` находятся модули регистрации, каталога, заказов, администрирования и задач. Форматы данных и их проверка описаны в `schemas.py`. |
+| Маршруты и схемы | Модули в `routes/` принимают HTTP-запросы. Функции в `services.py` регистрируют покупателей, добавляют товары и рассчитывают сумму заказа. В `schemas.py` описаны входные и выходные Pydantic-модели. |
 | PostgreSQL и Alembic | В `models.py` пользователь связан со своими заказами отношением один-ко-многим. Товары и заказы связаны через таблицу `order_product`. Изменения схемы находятся в `alembic/versions/`. |
 | JWT и роли | Пароль хешируется с помощью bcrypt. При входе выдаётся JWT на 30 минут. `dependencies.py` проверяет токен и роль. Настроены явные CORS origins и ограничение в пять запросов входа с одного IP за минуту. |
 | Фоновая задача | После регистрации API отправляет ID пользователя в Redis. Обработчик в `celery_app.py` сохраняет приветствие в PostgreSQL. |
@@ -69,7 +69,7 @@ python -m venv .venv
 .\.venv\Scripts\python -m pytest -q
 ```
 
-Локальные тесты применяют миграции к временной SQLite и выполняют задачи Celery в текущем процессе. В GitHub Actions тестовая база — PostgreSQL.
+Локальные тесты применяют миграции к временной SQLite и выполняют задачи Celery в текущем процессе. При каждом push GitHub Actions запускает Docker Compose, проверяет API на отдельной тестовой PostgreSQL и выполняет `tests/check_running_shop.py` против работающего магазина. Эта проверка регистрирует пользователя, получает JWT и ждёт приветствия от отдельного Celery-воркера.
 
 ## Публикация через сайт Railway
 

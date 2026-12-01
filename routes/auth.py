@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from celery_app import queue_welcome
@@ -9,23 +8,15 @@ from database import get_session
 from limiter import limiter
 from models import User
 from schemas import RegistrationResult, Token, UserRegister
-from security import create_token, hash_password, verify_password
+from security import create_token, verify_password
+from services import register_user
 
 router = APIRouter(prefix="/auth", tags=["Вход и регистрация"])
 
 
 @router.post("/register", response_model=RegistrationResult, status_code=201)
 def register(data: UserRegister, session: Session = Depends(get_session)):
-    user = User(name=data.name or data.email.split("@")[0], email=data.email,
-                hashed_password=hash_password(data.password))
-    session.add(user)
-    try:
-        session.commit()
-    except IntegrityError:
-        session.rollback()
-        if session.scalar(select(User.id).where(User.email == data.email)) is None:
-            raise
-        raise HTTPException(409, "Email уже занят")
+    user = register_user(session, data)
     return {"id": user.id, "email": user.email, "task_id": queue_welcome(user.id)}
 
 
