@@ -2,6 +2,10 @@
 
 Покупатель регистрируется, смотрит каталог и оформляет заказ. Модератор пополняет каталог, администратор назначает роли. Интерфейс для демонстрации — Swagger UI, который поставляется с FastAPI.
 
+## Публичный сервер
+
+<!-- public-api --> Публичный адрес пока не подтверждён. После успешного деплоя здесь появится прямая ссылка на Swagger UI.
+
 ## Локальный запуск
 
 В VS Code откройте папку `kt-py` и встроенный терминал. Запустите Docker Desktop в режиме Linux-контейнеров и выполните команду из папки с `docker-compose.yml`.
@@ -71,11 +75,11 @@ python -m venv .venv
 
 Локальные тесты применяют миграции к временной SQLite и выполняют задачи Celery в текущем процессе. При каждом push GitHub Actions запускает Docker Compose, проверяет API на отдельной тестовой PostgreSQL и выполняет `tests/check_running_shop.py` против работающего магазина. Эта проверка регистрирует пользователя, получает JWT и ждёт приветствия от отдельного Celery-воркера.
 
-## Публикация через сайт Railway
+## Деплой через GitHub Actions
 
-В проекте Railway сервисы **Postgres** и **Redis** предоставляют базу и очередь. Добавьте сервис через **Add → GitHub Repository** и выберите репозиторий магазина. Railway собирает Dockerfile из корня. Укажите в разделе **Variables** ссылки `DATABASE_URL=${{Postgres.DATABASE_URL}}` и `REDIS_URL=${{Redis.REDIS_URL}}`. Для API задайте также уникальный `SECRET_KEY`. В **Settings → Networking** создайте домен для API. Путь `/docs` открывает Swagger, а `/health` возвращает состояние приложения.
+Workflow **Deploy to Railway** запускается при push в `main` или вручную из вкладки **Actions**. Сначала он запускает тесты API и Celery в Docker Compose. Затем публикует проверенный коммит на Railway, получает или создаёт публичный домен API и проверяет снаружи `/health`, каталог товаров, схему OpenAPI и Swagger UI. После проверки workflow записывает прямую ссылку в начало README.
 
-Для сервиса фоновых задач укажите тот же репозиторий, ту же базу и Redis. Команда запуска — `celery -A celery_app worker --loglevel=info --concurrency=1`. При push в основную ветку GitHub Actions запускает тесты, а связанный с Railway репозиторий служит источником для следующих сборок.
-
-[Панель Railway](https://railway.com/dashboard)
-[Мой Railway Railway](https://railway.com/project/b5958628-e1bd-4657-bf3d-94549ae0d771?environmentId=0fc0199a-82b1-4bc0-8be4-13235d2a6ec9)
+1. В Railway выберите окружение `production`. Сервис API использует Dockerfile из корня проекта. Задайте `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `REDIS_URL=${{Redis.REDIS_URL}}` и постоянный случайный `SECRET_KEY`. Имена в ссылках должны совпадать с именами сервисов PostgreSQL и Redis в вашем проекте.
+2. Для отдельного сервиса Celery укажите ту же базу и Redis, а в **Start Command** — `celery -A celery_app worker --loglevel=info --concurrency=1`.
+3. В **Railway → Project Settings → Tokens** создайте project token для `production`. В GitHub откройте **Settings → Secrets and variables → Actions** и сохраните токен как repository secret `RAILWAY_TOKEN`. Во вкладке **Variables** укажите `RAILWAY_WORKER_SERVICE` с именем сервиса Celery. Для API по умолчанию используется `kt6-python-shop`; если сервис называется иначе, укажите `RAILWAY_API_SERVICE`.
+4. Если сервисы уже привязаны к GitHub для автоматического деплоя Railway, отключите этот триггер при переходе на workflow, чтобы один push запускал одну публикацию.
