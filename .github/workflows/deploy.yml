@@ -1,0 +1,76 @@
+name: Deploy to Railway
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: railway-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ steps.public.outputs.url }}/docs
+    outputs:
+      url: ${{ steps.public.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --global @railway/cli@5.77.2
+      - name: Deploy the tested commit and verify the public API
+        id: public
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          API_SERVICE: ${{ vars.RAILWAY_API_SERVICE || 'kt6-python-shop' }}
+          WORKER_SERVICE: ${{ vars.RAILWAY_WORKER_SERVICE }}
+        run: |
+          : "${RAILWAY_TOKEN:?Add the production project token to GitHub Actions secrets as RAILWAY_TOKEN}"
+          railway up --ci --service "$API_SERVICE"
+          if [[ -n "$WORKER_SERVICE" ]]; then
+            railway up --ci --service "$WORKER_SERVICE"
+          fi
+
+          url=$(railway domain --service "$API_SERVICE" --json | jq -er '.domain // .domains[0]')
+          [[ "$url" =~ ^https://[a-zA-Z0-9.-]+$ ]]
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 --max-time 10 "$url/health" | jq -e '.status == "ok"'
+          curl -fsS --max-time 15 "$url/products" | jq -e 'type == "array"'
+          curl -fsS --max-time 15 "$url/openapi.json" | jq -e '.paths["/orders"].post and .paths["/products"].get'
+          curl -fsS --max-time 15 "$url/docs" | grep -i 'SwaggerUIBundle'
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "[Swagger UI]($url/docs) · [Health]($url/health)" >> "$GITHUB_STEP_SUMMARY"
+
+  publish-link:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the public Swagger link in README
+        env:
+          URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          grep -q '^<!-- public-api -->' README.md
+          sed -i "s|^<!-- public-api -->.*|<!-- public-api --> [Открыть Swagger UI]($URL/docs)|" README.md
+          if git diff --quiet -- README.md; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md
+          git commit -m "Publish the verified Swagger URL"
+          git push origin HEAD:main
